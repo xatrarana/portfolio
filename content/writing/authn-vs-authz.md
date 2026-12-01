@@ -81,8 +81,8 @@ You use this every day without noticing. When your browser opens an `https://` s
 **Mutual TLS (mTLS)** flips it both ways: the client also presents a certificate, so **both sides authenticate each other**. You'll see this between microservices, for API clients, and for IoT devices, where there's no human around to type a password.
 
 ```diagram
-Normal TLS:   Browser  ──"prove you're bank.com"──▶  Server ✅
-Mutual TLS:   Client   ◀──"prove who you are too"──  Server ✅ ✅
+Normal TLS:   Browser  ──"prove you're bank.com"──►  Server
+Mutual TLS:   Client   ◄──"prove who you are too"──  Server
 ```
 
 It's more work to set up (certificates need issuing, rotating, revoking), but when done right it's very strong.
@@ -155,13 +155,13 @@ In real systems you often mix these: roles for the broad strokes, attributes and
 Here's the flow that finally made the difference clear for me. Every protected request passes through two checkpoints:
 
 ```diagram
-Request ──▶ [ Authn: who is this? ] ──fail──▶ 401 Unauthorized
+Request ──► [ Authn: who is this? ] ──fail──► 401 Unauthorized
                      │ ok
                      ▼
-            [ Authz: may they do this? ] ──fail──▶ 403 Forbidden
+            [ Authz: may they do this? ] ──fail──► 403 Forbidden
                      │ ok
                      ▼
-                  ✅ Handle request
+                  Handle request
 ```
 
 And as Express middleware:
