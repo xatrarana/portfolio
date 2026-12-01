@@ -45,7 +45,7 @@ export default function WritingIndex() {
               align="left"
               aside={
                 <>
-                  <em>{posts.length}</em> {posts.length === 1 ? "article" : "articles"} · newest first
+                  <em>{posts.length}</em> {posts.length === 1 ? "article" : "articles"}
                 </>
               }
             />
