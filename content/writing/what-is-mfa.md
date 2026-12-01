@@ -2,7 +2,7 @@
 title: What Is MFA? Why One Password Is Never Enough
 card: What is MFA? Why *one password* is never enough
 heading: What Is MFA? Why *One Password* Is Never Enough
-date: 2026-12-02
+date: 2026-12-03
 tags: Blog, Security, Authentication, MFA, Identity
 stack: Node · TOTP · WebAuthn / FIDO2
 summary: A learner's walkthrough of multi-factor authentication: the three factors, why two passwords are still one factor, how SMS codes get phished, and what actually stops it.
