@@ -160,10 +160,6 @@ section.sec > .wrap { width: 100%; }
 .code b { color: #9ecbff; font-weight: 400; } .code i { color: #b5e48c; font-style: normal; }
 .bars { display: flex; align-items: end; gap: 4px; height: 70px; margin-top: auto; }
 .bars i { flex: 1; background: linear-gradient(#ffffff, #5a5a5a); border-radius: 3px 3px 0 0; opacity: .85; }
-.vault { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.vault div { background: #1b1b1d; border: 1px solid #262629; border-radius: 8px; padding: 10px; }
-.vault b { display: block; color: #fff; font-size: 11.5px; font-weight: 600; }
-.vault small { color: #8a8a8a; font-family: ui-monospace, Menlo, monospace; font-size: 10px; }
 
 /* ---------- services accordion ---------- */
 .svc { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
@@ -467,7 +463,6 @@ html.leaving .veil { opacity: 1; pointer-events: auto; transition: opacity .5s v
 .letters { font-family: var(--display); font-weight: 600; font-stretch: 104%; font-size: clamp(38px, 6vw, 76px); line-height: 1; letter-spacing: -.025em; margin: 0; display: flex; flex-wrap: wrap; gap: 0 .26em; }
 .letters .wd { display: inline-flex; white-space: nowrap; }
 .letters .ch { display: inline-block; }
-.real { color: var(--muted); font-size: 14px; }
 .lede { color: var(--ink-2); max-width: 46ch; margin: 18px 0 26px; font-size: 15px; }
 .detail .row { display: flex; gap: 10px; flex-wrap: wrap; }
 .meta { margin: 0; display: grid; gap: 22px; text-align: right; min-width: 200px; }

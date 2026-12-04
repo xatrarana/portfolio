@@ -82,9 +82,6 @@ export default function ProjectPage({ params }: Params) {
               </div>
               <div className="title-row">
                 <LetterTitle text={p.name} start={420} />
-                <span className="real" data-reveal="fade" style={delay(900)}>
-                  /{p.badge === "Guide" ? "Guide" : "Real project"}
-                </span>
               </div>
               <p className="lede" data-reveal style={delay(820)}>
                 {p.tagline}.

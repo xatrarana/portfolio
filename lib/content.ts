@@ -17,7 +17,7 @@ export const profile = {
 }
 
 export type ProjectKind = "sec" | "dev"
-export type ShotKind = "ioc" | "vault" | "policy" | "bars" | "intel" | "code" | "cql"
+export type ShotKind = "ioc" | "matrix" | "policy" | "bars" | "intel" | "code" | "cql"
 
 export type Highlight = { title: string; body: string }
 
@@ -77,22 +77,22 @@ export const projects: {
     ],
   },
   {
-    slug: "vaultlock",
-    name: "VaultLock",
-    tagline: "Open-source password manager",
-    href: "https://vaultlock.vercel.app",
+    slug: "commandmatrix",
+    name: "CommandMatrix",
+    tagline: "Essential Linux commands for security analysts",
+    href: "https://matrix.chhatrarana.com.np",
     badge: "Live product",
-    kind: "dev",
-    chips: ["Development", "E2E encryption", "TypeScript"],
-    shot: "vault",
-    about: "An open-source password manager where your vault is encrypted on your device before it is ever sent anywhere, so the server only stores data it cannot read.",
-    service: "Software development",
+    kind: "sec",
+    chips: ["Security", "Linux", "Documentation"],
+    shot: "matrix",
+    about: "A documentation and learning platform for the foundational Linux tools every security professional needs to master, from networking and process forensics to file integrity hashes, system call tracing, access control lists and deep log analysis with awk and grep.",
+    service: "Security education",
     link: "Live preview",
     highlights: [
-      { title: "End-to-end encrypted", body: "Encryption happens on the device, before data leaves it." },
-      { title: "Zero-knowledge storage", body: "The server keeps ciphertext only." },
-      { title: "Open source", body: "The code is public, so the security claims can be checked." },
-      { title: "Typed end to end", body: "Written in TypeScript from the UI down to the API." },
+      { title: "Networking and processes", body: "Inspect connections and running processes the way a forensic investigation needs." },
+      { title: "File integrity and tracing", body: "Verify files with hashes and follow program behaviour with system call tracing." },
+      { title: "Access control lists", body: "Read and manage ACLs to see who can really touch a file." },
+      { title: "Deep log analysis", body: "Slice and search logs with awk and grep to surface what matters." },
     ],
   },
   {

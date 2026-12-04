@@ -13,16 +13,15 @@ export function ProjectShot({ kind }: { kind: ShotKind }) {
           <div className="ui-row"><span>44d88612… · EICAR test file</span><span className="sev s-lo">Known</span></div>
         </div>
       )
-    case "vault":
+    case "matrix":
       return (
         <div className="inner">
-          <div className="ui-top"><span>vaultlock</span><span>end-to-end encrypted</span></div>
-          <div className="ui-title">Your passwords, encrypted before they leave the device</div>
-          <div className="vault">
-            {[["GitHub", 12], ["AWS Console", 10], ["Gmail", 11], ["Bank", 8]].map(([n, len]) => (
-              <div key={n as string}><b>{n}</b><small>{"•".repeat(len as number)}</small></div>
-            ))}
+          <div className="ui-top"><span>commandmatrix / docs</span><span>linux for analysts</span></div>
+          <div className="ui-title">Essential Linux commands for security analysts</div>
+          <div className="code">
+            <b>$</b> <i>ss -tunap</i>{" | grep ESTAB\n"}<b>$</b> <i>sha256sum</i>{" /tmp/.x\n"}<b>$</b> <i>strings -n 8</i>{" /tmp/.x | grep http"}
           </div>
+          <div className="ui-row"><span>Log analysis: awk + grep</span><span className="sev s-lo">Lesson</span></div>
         </div>
       )
     case "policy":
