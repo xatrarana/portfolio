@@ -17,7 +17,7 @@ export const profile = {
 }
 
 export type ProjectKind = "sec" | "dev"
-export type ShotKind = "ioc" | "vault" | "policy" | "bars" | "intel" | "code" | "cql"
+export type ShotKind = "ioc" | "policy" | "bars" | "intel" | "code" | "cql"
 
 export type Highlight = { title: string; body: string }
 
@@ -74,25 +74,6 @@ export const projects: {
       { title: "Triage at a glance", body: "Each indicator gets a clear severity so the next step is obvious." },
       { title: "Built for analysts", body: "Designed around the way an alert is actually investigated." },
       { title: "Runs in the browser", body: "Nothing to install: open it and start investigating." },
-    ],
-  },
-  {
-    slug: "vaultlock",
-    name: "VaultLock",
-    tagline: "Open-source password manager",
-    href: "https://vaultlock.vercel.app",
-    badge: "Live product",
-    kind: "dev",
-    chips: ["Development", "E2E encryption", "TypeScript"],
-    shot: "vault",
-    about: "An open-source password manager where your vault is encrypted on your device before it is ever sent anywhere, so the server only stores data it cannot read.",
-    service: "Software development",
-    link: "Live preview",
-    highlights: [
-      { title: "End-to-end encrypted", body: "Encryption happens on the device, before data leaves it." },
-      { title: "Zero-knowledge storage", body: "The server keeps ciphertext only." },
-      { title: "Open source", body: "The code is public, so the security claims can be checked." },
-      { title: "Typed end to end", body: "Written in TypeScript from the UI down to the API." },
     ],
   },
   {

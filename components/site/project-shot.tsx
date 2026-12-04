@@ -13,18 +13,6 @@ export function ProjectShot({ kind }: { kind: ShotKind }) {
           <div className="ui-row"><span>44d88612… · EICAR test file</span><span className="sev s-lo">Known</span></div>
         </div>
       )
-    case "vault":
-      return (
-        <div className="inner">
-          <div className="ui-top"><span>vaultlock</span><span>end-to-end encrypted</span></div>
-          <div className="ui-title">Your passwords, encrypted before they leave the device</div>
-          <div className="vault">
-            {[["GitHub", 12], ["AWS Console", 10], ["Gmail", 11], ["Bank", 8]].map(([n, len]) => (
-              <div key={n as string}><b>{n}</b><small>{"•".repeat(len as number)}</small></div>
-            ))}
-          </div>
-        </div>
-      )
     case "policy":
       return (
         <div className="inner">
