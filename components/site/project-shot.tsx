@@ -16,12 +16,12 @@ export function ProjectShot({ kind }: { kind: ShotKind }) {
     case "matrix":
       return (
         <div className="inner">
-          <div className="ui-top"><span>commandmatrix / triage</span><span>linux ir</span></div>
-          <div className="ui-title">The right command for every step of triage</div>
+          <div className="ui-top"><span>commandmatrix / docs</span><span>linux for analysts</span></div>
+          <div className="ui-title">Essential Linux commands for security analysts</div>
           <div className="code">
             <b>$</b> <i>ss -tunap</i>{" | grep ESTAB\n"}<b>$</b> <i>sha256sum</i>{" /tmp/.x\n"}<b>$</b> <i>strings -n 8</i>{" /tmp/.x | grep http"}
           </div>
-          <div className="ui-row"><span>Persistence: cron, systemd, rc.local</span><span className="sev s-md">Check</span></div>
+          <div className="ui-row"><span>Log analysis: awk + grep</span><span className="sev s-lo">Lesson</span></div>
         </div>
       )
     case "policy":
