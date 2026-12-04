@@ -4,13 +4,13 @@ card: The post-quantum *wake-up call*
 heading: The Post-Quantum *Wake-Up Call*: What the NSA's Warning Actually Means
 date: 2026-12-04
 tags: Blog, Cryptography, Post-quantum, AI security, News
-stack: ML-KEM · ML-DSA · CNSA 2.0 · TLS 1.3 · Node
-summary: A learner's breakdown of this week's post-quantum news: the NSA's call for immediate migration, the AI-found lattice attack that turned out to be "galactic", why eight tech companies backed a faster switch, and what a normal developer should actually do.
+stack: ML-KEM · ML-DSA · CNSA 2.0 · Risk management
+summary: A learner's breakdown of this week's post-quantum news: the NSA's call for immediate migration, the AI-found lattice attack that turned out to be "galactic", why eight tech companies backed a faster switch, and how to think about it as a risk management problem.
 ---
 
 This week was a strange one to be learning about cryptography. On Monday an AI lab published a quantum attack on the very algorithms we are all supposed to be migrating to. On Wednesday the NSA told everyone running US national security systems to migrate to those same algorithms **immediately**, and eight of the biggest tech companies signed a statement backing it.
 
-If that sounds contradictory, it confused me too. So this post is me untangling it: what happened, what post-quantum encryption actually is, and what I'd do about it as a developer. As always, I'm learning as I go, and these are my notes written the way I wish someone had explained it to me.
+If that sounds contradictory, it confused me too. So this post is me untangling it: what happened, what post-quantum encryption actually is, and how I'd weigh it as a risk. As always, I'm learning as I go, and these are my notes written the way I wish someone had explained it to me.
 
 ## The one-sentence version
 
@@ -152,94 +152,115 @@ The harder half is **signatures and certificates**:
 
 So the "harvest now, decrypt later" risk (key exchange) is the part we're furthest along on. Signatures matter less for recorded traffic, because forging a signature later doesn't help you read old data, but they matter a lot for firmware, code signing and anything that needs to be trusted for years.
 
-## What I'd do as a normal developer
+## Looking at it as a risk problem
 
-Most of us don't run national security systems. Here's the version I'd actually act on.
+Most of us don't run national security systems, so the useful question isn't "which library do I upgrade?" It's "how much of this risk do we actually carry, and what do we do about it first?" That's a risk management question, so here's how I'd frame it the way a risk register would.
 
-### 1. Check what your TLS already negotiates
+### 1. Is this risk already live for us? Mosca's inequality
 
-If you have OpenSSL 3.5 or newer, you can ask a server whether it supports the hybrid post-quantum group:
+The clearest tool I found for this is a simple rule from the cryptographer Michele Mosca. Take three numbers:
 
-```bash
-openssl s_client -connect example.com:443 -groups X25519MLKEM768 </dev/null 2>/dev/null \
-  | grep -i "negotiated group"
+- **X**: how many years your data needs to stay confidential (its shelf life).
+- **Y**: how many years it will take you to migrate the systems that protect it.
+- **Z**: how many years until a quantum computer (or some other breakthrough) can break the cryptography protecting it.
+
+```diagram
+  If  X + Y  >  Z   ->  the risk is already live
+
+  |<------------ X: data must stay secret ------------>|
+  |<---- Y: time to migrate ---->|
+  |<-------------- Z: time until the crypto breaks -------------->|
+  now
 ```
 
-If the handshake fails or shows a different group, that server, or the load balancer or CDN in front of it, isn't offering post-quantum key exchange yet. Often the fix is just upgrading your TLS library or turning on a setting at the edge.
+Nobody knows Z. This week is the reason that matters: the NSA is effectively telling us Z may be shorter, or less certain, than we assumed. You don't have to guess Z precisely. If your X plus Y already adds up to ten or fifteen years, the honest conclusion is that the risk is live for that data today, because of harvest now, decrypt later.
 
-### 2. Build a crypto inventory
+### 2. Identify the assets, not just the algorithms
 
-You can't migrate what you can't find. The NSA lists this first for a reason. A rough first pass for a codebase can be as simple as a script that flags quantum-vulnerable algorithms:
+The NSA lists the inventory first for a reason. In risk terms, the inventory is the **asset register** for cryptography. For each entry I'd want to know:
 
-```js
-// crypto-inventory.mjs: a rough first pass, not a full audit.
-// Usage: node crypto-inventory.mjs ./src
+| Field | Why it matters for risk |
+|---|---|
+| Business process or system | Ties the crypto to something an owner cares about |
+| What it protects | Data in transit, data at rest, signatures, firmware, identity |
+| Algorithm and key size | RSA, ECC, or already post-quantum |
+| Data shelf life (X) | Drives the likelihood of harvest now, decrypt later mattering |
+| Who controls it | Us, a vendor, a cloud provider, a hardware maker |
+| Migration effort (Y) | A config change, a vendor upgrade, or a hardware replacement |
+| Owner | The person accountable for the decision |
 
-import { readdir, readFile } from "node:fs/promises"
-import { join, extname } from "node:path"
+The point isn't a perfect list on day one. It's turning "we probably use RSA somewhere" into named entries with owners.
 
-const PATTERNS = [
-  { name: "RSA",          re: /\brsa\b|RSA_|RS256|PS256/i },
-  { name: "ECDSA / ECDH", re: /\becdsa\b|\becdh\b|ES256|ES384|secp256|prime256v1|P-256/i },
-  { name: "Ed25519 / X25519", re: /ed25519|x25519/i },
-  { name: "Post-quantum", re: /ml-kem|mlkem|ml-dsa|mldsa|slh-dsa|kyber|dilithium/i },
-]
+### 3. Assess likelihood and impact separately
 
-const SKIP = new Set(["node_modules", ".git", ".next", "dist"])
-const EXTS = new Set([".js", ".mjs", ".ts", ".tsx", ".py", ".go", ".java", ".yaml", ".yml", ".json", ".conf"])
+It helps to split the two, because the news this week moves them differently.
 
-async function* walk(dir) {
-  for (const entry of await readdir(dir, { withFileTypes: true })) {
-    if (SKIP.has(entry.name)) continue
-    const path = join(dir, entry.name)
-    if (entry.isDirectory()) yield* walk(path)
-    else if (EXTS.has(extname(entry.name))) yield path
-  }
-}
+- **Likelihood** is about the threat. The official line is that there is no immediate, widespread threat, but the advisory's urgent tone, the undisclosed AI discoveries and harvest now, decrypt later all push long-term likelihood up. I'd treat it as low today and rising, with high uncertainty.
+- **Impact** is about the asset. Long-lived secrets (health records, legal files, intellectual property, government data, root signing keys) score high. A session cookie that expires in an hour scores low.
 
-const counts = {}
-for await (const file of walk(process.argv[2] ?? ".")) {
-  const lines = (await readFile(file, "utf8")).split("\n")
-  lines.forEach((line, i) => {
-    for (const { name, re } of PATTERNS) {
-      if (re.test(line)) {
-        counts[name] = (counts[name] ?? 0) + 1
-        console.log(`${name.padEnd(18)} ${file}:${i + 1}`)
-      }
-    }
-  })
-}
-console.table(counts)
+```diagram
+                    Impact if broken
+                  low            high
+              +-------------+-------------+
+  Data shelf  |  monitor    |  plan now   |
+  life long   |             |  (priority) |
+              +-------------+-------------+
+  Data shelf  |  accept /   |  plan with  |
+  life short  |  routine    |  next cycle |
+              +-------------+-------------+
 ```
 
-It will be noisy, and it won't see crypto hidden inside libraries, certificates, HSMs or vendor appliances. But it turns "we probably use RSA somewhere" into a list you can put owners next to.
+The top-right box is where a limited budget goes first: long-lived, high-impact data protected by quantum-vulnerable key exchange, and anything that anchors trust for years, like firmware signing and root certificates.
 
-### 3. Make algorithm choice a setting, not a code change
+### 4. Choose a treatment for each risk
 
-Crypto agility sounds abstract, but in practice it means not hard-coding algorithm names across fifty files. Keep the choice in one place:
+The four classic options all apply here.
 
-```js
-// One place decides which algorithms are allowed.
-export const CRYPTO_POLICY = {
-  jwtSigning: process.env.JWT_ALG ?? "ES256", // swap when your libraries support a PQ option
-  tlsGroups:  ["X25519MLKEM768", "X25519"],   // prefer hybrid, keep a fallback while clients catch up
-  minRsaBits: 3072,
-}
-```
+| Treatment | What it looks like for post-quantum risk |
+|---|---|
+| **Mitigate** | Turn on hybrid post-quantum key exchange where the platform already supports it, and schedule upgrades for the rest |
+| **Transfer** | Push the requirement into contracts: require vendors to state their ML-KEM and ML-DSA roadmap, and make post-quantum support a buying criterion, the same way the NSA requires CNSA 2.0 in new purchases |
+| **Avoid** | Stop collecting or keeping long-lived sensitive data you don't need. Data you never stored can't be decrypted later |
+| **Accept** | Formally accept low-impact, short-lived cases, with a named owner and a review date, instead of leaving them as unknowns |
 
-When the next advisory lands, you change a policy file and redeploy, instead of hunting through the codebase under pressure.
+### 5. Treat third parties as part of the risk
 
-### 4. Ask your vendors the question now
+For most organisations, the largest share of cryptography lives in things they didn't build: the CDN, load balancer, VPN, identity provider, HSM, cloud key management, payment providers. That makes this partly a **third-party risk** exercise. The questions I'd put in a vendor review:
 
-For most teams, the biggest crypto lives in things you didn't write: your CDN, load balancer, VPN, identity provider, HSM, database driver. Ask each one when they support ML-KEM for key exchange and ML-DSA for signatures, and put the answers in the inventory.
+- Do you support post-quantum key exchange today, and is it on by default?
+- What is your roadmap for post-quantum signatures and certificates?
+- Can you change algorithms without replacing hardware?
+- How will you notify us if a cryptographic weakness affects your product?
+
+A vendor that can't answer is itself a risk entry.
+
+### 6. Build agility into governance, not just systems
+
+This week showed that the ground under cryptography can move in days. **Crypto agility** is usually described as a technical property, but it is just as much a governance one:
+
+- An approved-algorithms policy that names what is allowed and what is being phased out.
+- A clear owner who can make the call when an advisory lands.
+- A rehearsed process for changing algorithms, so the first time isn't during an incident.
+
+### 7. Measure progress and report it
+
+A risk you can't measure tends to stall. Simple indicators I'd track and report upward:
+
+- Percentage of inventoried systems with a known algorithm and owner.
+- Percentage of external traffic using post-quantum key exchange.
+- Number of high-impact, long-shelf-life assets still on quantum-vulnerable crypto.
+- Percentage of critical vendors with a documented post-quantum roadmap.
+
+Those line up neatly with what the NSA asks national security systems to track and report, just scaled down.
 
 ## Mistakes I'd want to avoid
 
-- **Reading "AI breaks post-quantum crypto" and stopping the migration.** Every expert said the opposite. The lattice attack is galactic. RSA and ECC are still the urgent problem.
-- **Waiting for a big quantum computer to appear.** Harvest now, decrypt later means the risk to long-lived data already exists.
-- **Rolling your own post-quantum crypto.** Use well-reviewed libraries and the hybrid modes they ship.
-- **Treating migration as a one-off swap.** This week showed the ground can move in days. Agility matters more than any single algorithm choice.
-- **Forgetting the boring stuff.** GitGuardian makes the point that leaked private keys are compromised no matter what algorithm they use. Secret hygiene still comes first.
+- **Reading "AI breaks post-quantum crypto" as a reason to pause.** Every expert said the opposite. The lattice attack is galactic. The urgent exposure is still RSA and ECC.
+- **Scoring the risk on today's likelihood alone.** Harvest now, decrypt later means the exposure for long-lived data starts when it's recorded, not when it's broken.
+- **Treating this as an IT project instead of a business risk.** Without owners and a place in the risk register, migration loses every budget argument to something more visible.
+- **Ignoring the supply chain.** Your own systems may be ready while your vendors aren't, and an attacker only needs the weakest link.
+- **Aiming for a one-off swap.** The research is moving quickly. The lasting control is the ability to change again, not any single algorithm choice.
+- **Letting the new risk crowd out the old ones.** GitGuardian makes the point that leaked private keys are compromised no matter what algorithm they use. Basic key and secret hygiene is still the higher-likelihood risk today.
 
 ## Quick cheat sheet
 
@@ -254,7 +275,8 @@ For most teams, the biggest crypto lives in things you didn't write: your CDN, l
 | Hybrid key exchange | Classical plus post-quantum together, for example X25519MLKEM768 |
 | CNSA 2.0 | The NSA's quantum-resistant algorithm suite for national security systems |
 | Galactic algorithm | Faster in theory, but only at sizes too large to ever matter in practice |
-| Crypto agility | Being able to swap algorithms without rewriting your system |
+| Crypto agility | Being able to swap algorithms quickly, in both systems and governance |
+| Mosca's inequality | If data shelf life plus migration time exceeds time to a break, the risk is already live |
 
 ## Key takeaways
 
@@ -263,7 +285,7 @@ For most teams, the biggest crypto lives in things you didn't write: your CDN, l
 - **What the NSA was actually briefed on is still undisclosed**, and it may be about classical algorithms rather than the lattice papers.
 - **Harvest now, decrypt later is the reason for urgency.** Data recorded today can be read later if it was protected with RSA or ECC.
 - **Key exchange is well on its way, signatures are behind.** Most browser traffic already uses hybrid ML-KEM, but post-quantum certificates aren't publicly available yet.
-- **For developers: inventory, enable hybrid TLS, centralise crypto choices, and ask your vendors.** Agility is the real lesson of this week.
+- **Treat it as a business risk**: use Mosca's inequality to decide what's live, build a crypto asset register with owners, prioritise long-lived high-impact data, and bring vendors into scope. Agility is the real lesson of this week.
 
 I'll be watching for the technical details behind the NSA advisory once they're public, because that will decide whether this week was a warning shot or the start of something bigger. If I've got any of this wrong, I'd genuinely like to know.
 
@@ -277,5 +299,6 @@ I'll be watching for the technical details behind the NSA advisory once they're 
 - Cloudflare, ["Post-quantum cryptography is still safe"](https://blog.cloudflare.com/pq-is-still-safe/).
 - GitGuardian, ["Post-quantum cryptography, Anthropic and the NSA"](https://blog.gitguardian.com/post-quantum-cryptography-anthropic-nsa/), with useful data on how few keys are post-quantum today.
 - Cryptography Incident Review Group, [statement on the lattice results](https://cirg.org/statements/1/).
+- Michele Mosca, ["Cybersecurity in an era with quantum computers: will we be ready?"](https://eprint.iacr.org/2015/1075), the source of the X + Y > Z rule.
 - NSA, [Post-Quantum Cybersecurity Resources](https://www.nsa.gov/Cybersecurity/Post-Quantum-Cybersecurity-Resources/), including CNSA 2.0.
 - NIST, [FIPS 203 (ML-KEM)](https://csrc.nist.gov/pubs/fips/203/final), [FIPS 204 (ML-DSA)](https://csrc.nist.gov/pubs/fips/204/final) and [FIPS 205 (SLH-DSA)](https://csrc.nist.gov/pubs/fips/205/final).
