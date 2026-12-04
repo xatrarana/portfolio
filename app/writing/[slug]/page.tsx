@@ -12,6 +12,7 @@ import { ArrowButton } from "@/components/site/arrow-button"
 import { Contact } from "@/components/site/contact"
 import { Footer } from "@/components/site/site-footer"
 import { TransitionLink } from "@/components/site/page-transition"
+import { ShareLinks } from "@/components/site/share-links"
 
 type Params = { params: { slug: string } }
 
@@ -105,6 +106,7 @@ export default function ArticlePage({ params }: Params) {
                 <p>Found this useful? I&apos;m always happy to compare notes.</p>
                 <ArrowButton href="#contact">Get in touch</ArrowButton>
               </div>
+              <ShareLinks path={`/writing/${p.slug}`} campaign={p.slug} title={p.title} />
             </article>
           </div>
 
