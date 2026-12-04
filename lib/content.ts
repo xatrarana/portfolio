@@ -17,7 +17,7 @@ export const profile = {
 }
 
 export type ProjectKind = "sec" | "dev"
-export type ShotKind = "ioc" | "policy" | "bars" | "intel" | "code" | "cql"
+export type ShotKind = "ioc" | "matrix" | "policy" | "bars" | "intel" | "code" | "cql"
 
 export type Highlight = { title: string; body: string }
 
@@ -74,6 +74,25 @@ export const projects: {
       { title: "Triage at a glance", body: "Each indicator gets a clear severity so the next step is obvious." },
       { title: "Built for analysts", body: "Designed around the way an alert is actually investigated." },
       { title: "Runs in the browser", body: "Nothing to install: open it and start investigating." },
+    ],
+  },
+  {
+    slug: "commandmatrix",
+    name: "CommandMatrix",
+    tagline: "Linux security and incident response reference",
+    href: "https://matrix.chhatrarana.com.np",
+    badge: "Live product",
+    kind: "sec",
+    chips: ["Security", "Linux", "Incident response"],
+    shot: "matrix",
+    about: "A Linux security and incident response reference that brings a command matrix, threat triage playbooks and a terminal sandbox together, so responders can find the right command and the next step without digging through man pages mid-incident.",
+    service: "Security engineering",
+    link: "Live preview",
+    highlights: [
+      { title: "Command matrix", body: "Linux commands for investigation, from grep and awk to strings and strace." },
+      { title: "Triage playbooks", body: "Step-by-step workflows for working through a suspected threat." },
+      { title: "Terminal sandbox", body: "Practice commands in the browser before running them on a live host." },
+      { title: "EDR-aware", body: "Notes for working alongside CrowdStrike Falcon and LogScale collection." },
     ],
   },
   {
